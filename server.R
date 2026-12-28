@@ -1,58 +1,36 @@
-
 library(shiny)
+library(class)
 
-shinyServer(function(input, output) {
+server <- function(input, output) {
   
-  # Calculate the average measurements for each species
-  iris_data <- iris[, 1:4]
-  
-  centroids <- sapply(levels(iris$Species), function(sp) {
-    colMeans(iris[iris$Species == sp, 1:4])
-  })
-  
-  # Standard deviations for scaling the measurements
-  scales <- apply(iris_data, 2, sd)
-  
-  # Calculate prediction
-  prediction <- reactive({
+  prediction <- eventReactive(input$predict, {
     
-    flower <- c(
-      input$sepal_length,
-      input$sepal_width,
-      input$petal_length,
-      input$petal_width
+    # Collect user inputs
+    user_input <- data.frame(
+      Sepal.Length = input$sepal_length,
+      Sepal.Width = input$sepal_width,
+      Petal.Length = input$petal_length,
+      Petal.Width = input$petal_width
     )
     
-    differences <- sweep(centroids, 1, flower, "-")
-    
-    distances <- colSums(
-      (differences / scales)^2
+    # Apply K-nearest neighbors
+    result <- knn(
+      train = iris[, 1:4],
+      test = user_input,
+      cl = iris$Species,
+      k = 5
     )
     
-    names(which.min(distances))
+    as.character(result)
   })
   
-  # Display predicted species
+  # Display prediction
   output$prediction <- renderText({
     
+    req(prediction())
+    
     paste("Predicted species:", prediction())
+    
   })
   
-  # Display comparison table
-  output$comparison <- renderTable({
-    
-    species <- prediction()
-    
-    data.frame(
-      Measurement = names(iris_data),
-      Your_Value = c(
-        input$sepal_length,
-        input$sepal_width,
-        input$petal_length,
-        input$petal_width
-      ),
-      Species_Average = centroids[, species]
-    )
-  })
-  
-})
+}

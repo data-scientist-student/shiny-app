@@ -1,48 +1,81 @@
-
 library(shiny)
 
-shinyUI(fluidPage(
+ui <- fluidPage(
   
-  titlePanel("Iris Flower Species Predictor"),
+  titlePanel("Iris Flower Predictor"),
   
   sidebarLayout(
     
     sidebarPanel(
+      
       h4("Enter flower measurements"),
       
-      sliderInput("sepal_length", "Sepal Length (cm)",
-                  min = 4.3, max = 7.9, value = 5.1),
+      sliderInput(
+        "sepal_length",
+        "Sepal length (cm):",
+        min = 4.0, max = 8.0, value = 5.8, step = 0.1
+      ),
       
-      sliderInput("sepal_width", "Sepal Width (cm)",
-                  min = 2.0, max = 4.4, value = 3.5),
+      sliderInput(
+        "sepal_width",
+        "Sepal width (cm):",
+        min = 2.0, max = 4.5, value = 3.0, step = 0.1
+      ),
       
-      sliderInput("petal_length", "Petal Length (cm)",
-                  min = 1.0, max = 6.9, value = 1.4),
+      sliderInput(
+        "petal_length",
+        "Petal length (cm):",
+        min = 1.0, max = 7.0, value = 4.0, step = 0.1
+      ),
       
-      sliderInput("petal_width", "Petal Width (cm)",
-                  min = 0.1, max = 2.5, value = 0.2),
+      sliderInput(
+        "petal_width",
+        "Petal width (cm):",
+        min = 0.1, max = 2.5, value = 1.2, step = 0.1
+      ),
       
-      helpText("Adjust the sliders to enter flower measurements.")
+      actionButton(
+        "predict",
+        "Predict flower species",
+        class = "btn-primary"
+      ),
+      
+      hr(),
+      
+      h4("How to use this application"),
+      
+      p("1. Adjust the four sliders according to the flower measurements."),
+      
+      p("2. Click the Predict flower species button."),
+      
+      p("3. Read the predicted species in the results section."),
+      
+      p("The application uses the Iris dataset included in R and a K-nearest neighbors (KNN) algorithm."),
+      
+      p("No previous knowledge of statistics or machine learning is required.")
     ),
     
     mainPanel(
-      h3("Prediction"),
-      textOutput("prediction"),
       
-      h4("How to use this application"),
-      p("1. Adjust the four sliders."),
-      p("2. Read the predicted iris species."),
-      p("3. Compare your measurements with the average
-        measurements for the predicted species."),
+      h3("Prediction result"),
+      
+      wellPanel(
+        h4(textOutput("prediction"))
+      ),
+      
+      p("The prediction is based on the five most similar flowers in the Iris dataset."),
       
       h4("About the application"),
-      p("This application uses the built-in R iris dataset.
-        It compares your measurements with the average
-        measurements of three iris species using a
-        nearest-centroid classification algorithm."),
       
-      h4("Measurement comparison"),
-      tableOutput("comparison")
+      p("The Iris Flower Predictor classifies flowers into three species:"),
+      
+      tags$ul(
+        tags$li("Setosa"),
+        tags$li("Versicolor"),
+        tags$li("Virginica")
+      ),
+      
+      p("The model compares the measurements entered by the user with observations from the original dataset.")
     )
   )
-))
+)
